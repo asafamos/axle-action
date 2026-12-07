@@ -1,13 +1,12 @@
 # axle — a11y / WCAG Accessibility CI
 
-[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-axle-2ea44f?logo=github)](https://github.com/marketplace/actions/axle-accessibility-compliance-ci)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-axle-2ea44f?logo=github)](https://github.com/marketplace/actions/axle-a11y-wcag-accessibility-ci)
 [![Release](https://img.shields.io/github/v/release/asafamos/axle-action?sort=semver&color=blue)](https://github.com/asafamos/axle-action/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Built for EAA 2025 + ADA + Israeli regs](https://img.shields.io/badge/Built%20for-EAA%202025%20%C2%B7%20ADA%20%C2%B7%20Israeli%20regs-1f6feb)](https://axle-iota.vercel.app?utm_source=axle-action-repo)
 
-**a11y / WCAG 2.2 AA accessibility CI for GitHub.** Scan every pull request for WCAG 2.1 / 2.2 AA violations and block merges when accessibility regresses. Real source-code fix suggestions via Claude. No overlay widgets.
+**a11y / WCAG 2.2 AA accessibility CI for GitHub.** Scan a page of your pull request's build for WCAG 2.1 / 2.2 AA violations and fail the check when they reach the severity you choose. Optional code-fix suggestions via Claude, with your own Anthropic key. No overlay widgets.
 
-Built for teams under **EAA 2025**, **ADA Title III**, **Section 508**, and **Israeli תקנה 35** enforcement. Runs on `ubuntu-24.04` in ~90 seconds including browser install on a warm cache.
+For teams working toward **EAA 2025**, **ADA**, **Section 508** or **Israeli תקנה 35** requirements. Automated checks find only part of the problems, so this is not a compliance certificate.
 
 **Keywords**: a11y, accessibility, WCAG, WCAG 2.2, axe-core, EAA, EAA 2025, ADA, Section 508, EN 301 549, accessibility CI, a11y testing, PR accessibility check, automated accessibility.
 
@@ -20,35 +19,7 @@ Built for teams under **EAA 2025**, **ADA Title III**, **Section 508**, and **Is
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-That's it. You get a sticky PR comment with every violation grouped by severity, a downloadable JSON + markdown report artifact, and a non-zero exit code if violations cross the `fail-on` threshold.
-
----
-
-
-
-## What you get in every PR
-
-![Sticky PR comment with per-violation severity pills and inline AI-suggested code-fix diffs](./assets/pr-comment-mockup.png)
-
-axle posts (and keeps updating) one comment on every PR — severity breakdown at the top, one card per failing rule, and when `with-ai-fixes: "true"` is set, Claude-generated source-code diffs appear inline in the same comment. Merge gets blocked when violations meet or exceed your `fail-on` threshold.
-
-## Same engine in every pipeline
-
-axle ships as a GitHub Action (here), an [npm CLI](https://www.npmjs.com/package/axle-cli), and plugins for [Netlify](https://www.npmjs.com/package/axle-netlify-plugin), [Cloudflare Pages](https://www.npmjs.com/package/axle-cloudflare-plugin), [Vercel](https://www.npmjs.com/package/axle-vercel-plugin), and [WordPress](https://github.com/asafamos/axle/tree/main/packages/axle-wordpress). All use the same axe-core 4.11 engine and the same Claude prompt — so your scan output is identical whether it runs in CI or in your local admin.
-
-![axle homepage hero: Ship accessible code. Automatically.](./assets/homepage.png)
-
-## Hebrew accessibility statement (free)
-
-axle includes a free [Israeli תקנה 35 / EAA statement generator](https://axle-iota.vercel.app/statement) that runs locally in your browser. Published verified statement URLs (`axle-iota.vercel.app/s/<id>`) — the tamper-evident artifact your compliance officer hands a regulator — are on the paid Team plan.
-
-![axle Hebrew accessibility statement generator with RTL form + live preview](./assets/statement-generator.png)
-
-## Why axle
-
-- **No runtime overlay.** Overlay widgets (the "robot button") cost accessiBe a $1M FTC fine in January 2025 for deceptive practices. axle never injects JavaScript into your production page — it scans, suggests source-code diffs, and lets your merge button decide.
-- **Fix, not just detect.** Most a11y tools stop at "here's what's wrong." axle sends every serious+ violation through Claude Sonnet and proposes a surgical diff: `- <ul aria-labeledby="trigger">` → `+ <ul aria-labelledby="trigger">`. High-confidence diffs go straight into the PR comment.
-- **Runs where you already deploy.** Same engine as the [npm CLI](https://www.npmjs.com/package/axle-cli), [Netlify plugin](https://www.npmjs.com/package/axle-netlify-plugin), [Cloudflare Pages plugin](https://www.npmjs.com/package/axle-cloudflare-plugin), and [Vercel plugin](https://www.npmjs.com/package/axle-vercel-plugin). Pick the pipeline you have.
+You get a PR comment listing the violations with their impact level, a JSON + Markdown report uploaded as a workflow artifact, and a non-zero exit code if violations reach the `fail-on` threshold. To block merges, make the check required in your branch rules.
 
 ---
 
@@ -102,7 +73,7 @@ Leave `url` empty and the Action will run `install-command` → `build-command` 
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-Caps AI calls at `max-ai-fixes` per run so you don't get a surprise bill. Diffs appear in the PR comment right below the failing rule.
+Suggestions cover up to 3 elements per rule and at most `max-ai-fixes` per run, which caps the cost. They are suggestions: review them before applying.
 
 ### Report only — don't fail the build
 
@@ -114,7 +85,7 @@ Caps AI calls at `max-ai-fixes` per run so you don't get a surprise bill. Diffs 
     comment-on-pr: "true"
 ```
 
-Useful for migrating existing projects that are already in violation — get visibility first, then tighten.
+Useful for existing projects that already have violations: get visibility first, then tighten.
 
 ---
 
@@ -122,9 +93,9 @@ Useful for migrating existing projects that are already in violation — get vis
 
 | Input | Default | Notes |
 |---|---|---|
-| `url` | _(empty)_ | URL to scan. Empty = build + start your Node project on `localhost:<wait-on-port>`. |
+| `url` | _(empty)_ | URL to scan (one page). Empty = build + start your Node project on `localhost:<wait-on-port>`. |
 | `fail-on` | `serious` | `critical` / `serious` / `moderate` / `minor` / `none` |
-| `with-ai-fixes` | `"false"` | If `"true"`, Claude proposes a diff per violation (requires `anthropic-api-key`). |
+| `with-ai-fixes` | `"false"` | If `"true"`, Claude suggests fixes (requires `anthropic-api-key`). |
 | `max-ai-fixes` | `10` | Upper bound on AI calls per run (cost guard). |
 | `anthropic-api-key` | — | Store as a repo secret. Required only if `with-ai-fixes: "true"`. |
 | `anthropic-model` | `claude-sonnet-4-6` | Any Claude model ID the SDK supports. |
@@ -139,8 +110,8 @@ Useful for migrating existing projects that are already in violation — get vis
 
 | Output | Example | Notes |
 |---|---|---|
-| `json-path` | `/github/workspace/axle-report.json` | Full machine-readable report. |
-| `markdown-path` | `/github/workspace/axle-report.md` | Human-readable report (same text as PR comment). |
+| `json-path` | `/github/workspace/axle-report.json` | Machine-readable report. |
+| `markdown-path` | `/github/workspace/axle-report.md` | Human-readable report (same text as the PR comment). |
 | `failing` | `"true"` / `"false"` | Whether violations met or exceeded `fail-on`. |
 
 ---
@@ -148,32 +119,27 @@ Useful for migrating existing projects that are already in violation — get vis
 ## FAQ
 
 **Q: Do I need an Anthropic API key?**
-No — scanning is free without one. You only need a key if you want Claude-generated code-fix diffs (`with-ai-fixes: "true"`).
+No. Scanning works without one. You only need a key for Claude-generated fix suggestions (`with-ai-fixes: "true"`). An axle API key is not used by this Action.
 
 **Q: Does this replace a professional accessibility audit?**
-No. Automated tools (including axe-core 4.11, the engine here) catch ~57% of WCAG issues. This is the fast, continuous, cheap layer. Pair it with a human auditor for the remaining 43%.
-
-**Q: Why does it rebuild Chromium on the first run?**
-Playwright needs the exact Chromium the axe-core integration is tested against. The Action caches it via `actions/cache` — warm runs take ~30s, cold first runs ~120s.
+No. Deque, the maker of axe-core, reports that automated testing finds about 57% of accessibility issues by volume. The rest needs a person.
 
 **Q: Do you store my code or scan results?**
-No. The scan runs on the GitHub runner. Only an anonymous `source=axle-action` ping is sent to track ecosystem usage — no URLs, no content, no identifiers. Disable by setting `AXLE_NO_TELEMETRY=1`.
+No. The scan runs on your GitHub runner and the Action sends nothing to axle. With `with-ai-fixes: "true"`, the HTML of the failing elements is sent to Anthropic under your own key. The report is stored by GitHub as an artifact of your workflow run.
 
 **Q: Can I use this outside of GitHub Actions?**
-Yes — same scanner ships as [`axle-cli`](https://www.npmjs.com/package/axle-cli) for any CI or cron, plus plugins for [Netlify](https://www.npmjs.com/package/axle-netlify-plugin), [Cloudflare Pages](https://www.npmjs.com/package/axle-cloudflare-plugin), and [Vercel](https://www.npmjs.com/package/axle-vercel-plugin).
+Yes. [`axle-cli`](https://www.npmjs.com/package/axle-cli) runs in any CI or cron job. There are also build plugins for [Netlify](https://www.npmjs.com/package/axle-netlify-plugin), [Cloudflare Pages](https://www.npmjs.com/package/axle-cloudflare-plugin) and [Vercel](https://www.npmjs.com/package/axle-vercel-plugin) (they scan an already-published URL during the build), and a free [WordPress plugin](https://wordpress.org/plugins/asafamos-accessibility-scanner/).
 
 ---
 
-## Compliance context
+## Why not an overlay widget
 
-- **EAA 2025** — The European Accessibility Act is enforceable as of **28 June 2025**. Penalties up to 4% of global revenue in some member states.
-- **ADA** — U.S. courts apply WCAG 2.1 AA as the de facto standard. Demand-letter traffic grew 320% in 2023-2024.
-- **Israeli תקנה 35** — Updated October 2024 with stricter enforcement. Hebrew [accessibility statement generator](https://axle-iota.vercel.app/statement?utm_source=axle-action-readme) is free and runs locally in your browser.
+An overlay script does not repair your source code. In 2025 the US Federal Trade Commission required accessiBe to pay $1 million over deceptive claims about its widget. axle adds no script to your site: it scans, suggests changes, and you decide what to apply.
 
-## Not a compliance certificate
+## Hebrew accessibility statement draft (free)
 
-axle provides remediation assistance. It is not a substitute for legal advice or a full human accessibility audit. Automated tools catch a majority — but not all — WCAG violations.
+A free [generator](https://axlescan.com/statement?utm_source=axle-action-readme) drafts a Hebrew accessibility statement for Israeli תקנה 35. It runs in your browser. Check and complete the draft before publishing it.
 
 ---
 
-Learn more: [axle-iota.vercel.app](https://axle-iota.vercel.app?utm_source=axle-action-repo) · [Changelog](https://axle-iota.vercel.app/changelog?utm_source=axle-action-readme) · [Pricing](https://axle-iota.vercel.app/#pricing?utm_source=axle-action-readme)
+Learn more: [axlescan.com](https://axlescan.com?utm_source=axle-action-readme) · [Changelog](https://axlescan.com/changelog?utm_source=axle-action-readme) · [Pricing](https://axlescan.com/pricing?utm_source=axle-action-readme)

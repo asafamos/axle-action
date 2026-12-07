@@ -15,7 +15,7 @@ export async function scanUrl(url) {
     try {
         browser = await chromium.launch({ headless: true });
         const context = await browser.newContext({
-            userAgent: "Mozilla/5.0 (axle/0.1; +https://axle.dev/bot)",
+            userAgent: "Mozilla/5.0 (axle/0.1; +https://axlescan.com/bot)",
             viewport: { width: 1280, height: 800 },
         });
         const page = await context.newPage();
